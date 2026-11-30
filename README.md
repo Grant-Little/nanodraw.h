@@ -37,7 +37,7 @@ int main() {
 
     glfwMakeContextCurrent(window);
 
-    if (!nd_init(800, 600, (nd_Load_Proc)glfwGetProcAddress)) {
+    if (!nd_init(800, 600, (nd_Load_Proc)glfwGetProcAddress, NULL)) {
         fprintf(stderr, "failed to init nanodraw");
         glfwTerminate();
         return -1;

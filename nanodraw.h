@@ -14,7 +14,8 @@
  * After you create the OpenGL context, you must call "nd_init()":
  *   bool nd_init(
  *       int32_t viewport_w, int32_t viewport_h,
- *       nd_Load_Proc get_gl_proc_address
+ *       nd_Load_Proc get_gl_proc_address,
+ *       void *allocator_context
  *   );
  *
  * "get_gl_proc_address" is a function that loads OpenGL functions at runtime.
@@ -148,7 +149,8 @@ typedef void (*(*nd_Load_Proc)(const char *))(void);
 
 NDDEF bool nd_init(
     int32_t viewport_w, int32_t viewport_h,
-    nd_Load_Proc get_gl_proc_address
+    nd_Load_Proc get_gl_proc_address,
+    void *allocator_context
 );
 
 NDDEF void nd_deinit(
@@ -503,8 +505,8 @@ ND_GL_FUNCS(ND_GL_FUNCS_DEF)
 
 #ifndef ND_REALLOC
     #include <stdlib.h>
-    #define ND_REALLOC(ptr, sz) realloc(ptr, sz)
-    #define ND_FREE(ptr) free(ptr)
+    #define ND_REALLOC(ctx, ptr, sz) realloc(ptr, sz)
+    #define ND_FREE(ctx, ptr) free(ptr)
 #endif
 
 #ifndef ND_ASSERT
@@ -542,6 +544,7 @@ typedef struct {
 } nd__Vertex_Data;
 
 typedef struct {
+    void *allocator_context;
     nd__Draw_Entry *draw_entry_start;
     nd__Vertex_Data *vertex_data_start;
     int32_t len;
@@ -582,14 +585,15 @@ static size_t nd__draw_queue_mem_size(int32_t cap) {
     return cap * ((size_t)(sizeof(nd__Draw_Entry) + sizeof(nd__Vertex_Data)));
 }
 
-static bool nd__draw_queue_init(nd__Draw_Queue *queue__out, size_t cap) {
+static bool nd__draw_queue_init(nd__Draw_Queue *queue__out, size_t cap, void *allocator_context) {
     size_t alloc_size = nd__draw_queue_mem_size(cap);
-    uint8_t *alloc_result = (uint8_t *)ND_REALLOC(NULL, alloc_size);
+    uint8_t *alloc_result = (uint8_t *)ND_REALLOC(allocator_context, NULL, alloc_size);
     if (!alloc_result) {
         return false;
     }
     memset(alloc_result, 0, alloc_size);
 
+    queue__out->allocator_context = allocator_context;
     queue__out->draw_entry_start = (nd__Draw_Entry *)alloc_result;
     queue__out->vertex_data_start = (nd__Vertex_Data *)(alloc_result + cap * sizeof(nd__Draw_Entry));
     queue__out->len = 0;
@@ -603,7 +607,7 @@ static bool nd__draw_queue_grow(nd__Draw_Queue *queue) {
     size_t new_cap = queue->cap * 2;
     ptrdiff_t old_vertex_data_offset = ((uint8_t *)queue->vertex_data_start) - ((uint8_t *)queue->draw_entry_start);
     size_t alloc_size = nd__draw_queue_mem_size(new_cap);
-    uint8_t *alloc_result = (uint8_t *)ND_REALLOC(queue->draw_entry_start, alloc_size);
+    uint8_t *alloc_result = (uint8_t *)ND_REALLOC(queue->allocator_context, queue->draw_entry_start, alloc_size);
     if (!alloc_result) {
         return false;
     }
@@ -645,7 +649,8 @@ extern uint32_t nd__default_font_img[3528];
 
 NDDEF bool nd_init(
     int32_t viewport_w, int32_t viewport_h,
-    nd_Load_Proc get_gl_proc_address
+    nd_Load_Proc get_gl_proc_address,
+    void *allocator_context
 ) {
     ND_GL_FUNCS(ND_GL_FUNCS_LOAD)
 
@@ -721,7 +726,7 @@ NDDEF bool nd_init(
     nd__glDisable(ND_GL_BLEND);
 
     nd__Draw_Queue dq;
-    if (!nd__draw_queue_init(&dq, ND_INITIAL_DRAW_QUEUE_CAP)) {
+    if (!nd__draw_queue_init(&dq, ND_INITIAL_DRAW_QUEUE_CAP, allocator_context)) {
         return false;
     }
 
@@ -745,7 +750,7 @@ NDDEF void nd_deinit(
     nd_deinit_image_font(
         &nd_default_image_font
     );
-    ND_FREE(nd__ctx.draw_queue.draw_entry_start);
+    ND_FREE(nd__ctx.draw_queue.allocator_context, nd__ctx.draw_queue.draw_entry_start);
     memset(&nd__ctx, 0, sizeof(nd__Context));
 }
 
