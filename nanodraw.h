@@ -405,7 +405,7 @@ NDDEF void nd_queue_triangles(
 #define ND_GL_RGBA8 0x8058
 #define ND_GL_RGBA 0x1908
 #define ND_GL_FRAMEBUFFER 0x8D40
-#define ND_GL_COLOR_ATTACHEMENT0 0x8CE0
+#define ND_GL_COLOR_ATTACHMENT0 0x8CE0
 #define ND_GL_FRAMEBUFFER_COMPLETE 0x8CD5
 #define ND_GL_COLOR_BUFFER_BIT 0x4000
 #define ND_GL_MAP_WRITE_BIT 0x0002
@@ -793,7 +793,7 @@ NDDEF void nd_init_texture_from_image_buffer(
     } else {
         min_fil = ND_GL_LINEAR;
     }
-    if (mag_filter == ND_FILTER_LINEAR) {
+    if (mag_filter == ND_FILTER_NEAREST) {
         mag_fil = ND_GL_NEAREST;
     } else {
         mag_fil = ND_GL_LINEAR;
@@ -830,7 +830,7 @@ NDDEF bool nd_init_framebuffer_from_texture(
     nd__glGenFramebuffers(1, &fbo);
     nd__glBindFramebuffer(ND_GL_FRAMEBUFFER, fbo);
     nd__ctx.last_fb = fbo;
-    nd__glFramebufferTexture2D(ND_GL_FRAMEBUFFER, ND_GL_COLOR_ATTACHEMENT0, ND_GL_TEXTURE_2D, tex.id, 0);
+    nd__glFramebufferTexture2D(ND_GL_FRAMEBUFFER, ND_GL_COLOR_ATTACHMENT0, ND_GL_TEXTURE_2D, tex.id, 0);
 
     if (nd__glCheckFramebufferStatus(ND_GL_FRAMEBUFFER) != ND_GL_FRAMEBUFFER_COMPLETE) {
         return false;
@@ -890,7 +890,7 @@ NDDEF bool nd_submit_draw_queue(
         }
         if (entry->data.tex_id != nd__ctx.last_tex) {
             nd__glBindTexture(ND_GL_TEXTURE_2D, entry->data.tex_id);
-            nd__ctx.last_tex = entry->data.fb.id;
+            nd__ctx.last_tex = entry->data.tex_id;
         }
         if (entry->data.blend != nd__ctx.last_blend) {
             switch (entry->data.blend) {
