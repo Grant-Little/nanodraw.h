@@ -1246,7 +1246,7 @@ NDDEF void nd_draw_texture_cen(
     float scale
 ) {
     nd__Quad q;
-    nd__rect_transform(&q, cen_x, cen_y, (float)(tex.w / 2), (float)(tex.h / 2), radians, scale);
+    nd__rect_transform(&q, cen_x, cen_y, (float)(tex.w * 0.5f), (float)(tex.h * 0.5f), radians, scale);
 
     nd_Triangle_Data quad[2];
     quad[0] = (nd_Triangle_Data){
@@ -1474,6 +1474,7 @@ NDDEF size_t nd_measure_string_from_image_font_len(
     const char *string,
     size_t len
 ) {
+    if (len == 0) return 0;
     size_t width = 0;
     for (size_t i = 0; i < len; ++i) {
         char code = string[i];
