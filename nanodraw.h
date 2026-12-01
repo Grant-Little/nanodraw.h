@@ -870,6 +870,10 @@ NDDEF void nd_deinit_framebuffer(
 NDDEF bool nd_submit_draw_queue(
     void
 ) {
+    if (nd__ctx.draw_queue.len == 0) {
+        return true;
+    }
+
     {
         intptr_t buffer_size_bytes = sizeof(nd__Vertex_Data) * nd__ctx.draw_queue.len;
         nd__glBufferData(ND_GL_ARRAY_BUFFER, buffer_size_bytes, NULL, ND_GL_STREAM_DRAW);
