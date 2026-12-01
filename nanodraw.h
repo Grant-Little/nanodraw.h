@@ -717,7 +717,7 @@ NDDEF bool nd_init(
             default_font_height,
             default_font_separator_color,
             1,
-            ND_FILTER_NEAREST, ND_FILTER_LINEAR
+            ND_FILTER_NEAREST, ND_FILTER_NEAREST
         );
     }
 
