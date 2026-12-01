@@ -28,7 +28,7 @@
  *
  * Your compiler will probably complain about the return types being incompatible.
  * You can just cast the function to "nd_Load_Proc" when you pass it.
- *   nd_init(800, 600, (nd_Load_Proc)glfwGetProcAddress);
+ *   nd_init(800, 600, (nd_Load_Proc)glfwGetProcAddress, NULL);
  *
  * [Drawing Functions]:
  * 
