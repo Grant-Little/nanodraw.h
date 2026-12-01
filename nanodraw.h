@@ -806,7 +806,7 @@ NDDEF void nd_init_texture_from_image_buffer(
     nd__glTexParameteri(ND_GL_TEXTURE_2D, ND_GL_TEXTURE_WRAP_T, ND_GL_CLAMP_TO_EDGE);
     nd__glTexParameteri(ND_GL_TEXTURE_2D, ND_GL_TEXTURE_MIN_FILTER, min_fil);
     nd__glTexParameteri(ND_GL_TEXTURE_2D, ND_GL_TEXTURE_MAG_FILTER, mag_fil);
-    nd__glTexImage2D(ND_GL_TEXTURE_2D, 0, ND_GL_RGBA8, image_w, image_h, 0, ND_GL_RGBA, ND_GL_UNSIGNED_BYTE, image_rgba8888);
+    nd__glTexImage2D(ND_GL_TEXTURE_2D, 0, ND_GL_RGBA, image_w, image_h, 0, ND_GL_RGBA, ND_GL_UNSIGNED_BYTE, image_rgba8888);
     tex__out->id = gpu_texture;
     tex__out->w = image_w;
     tex__out->h = image_h;
