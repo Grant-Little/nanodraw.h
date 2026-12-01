@@ -827,12 +827,15 @@ NDDEF bool nd_init_framebuffer_from_texture(
     nd_Texture tex
 ) {
     uint32_t fbo;
+    uint32_t temp = nd__ctx.last_fb;
     nd__glGenFramebuffers(1, &fbo);
     nd__glBindFramebuffer(ND_GL_FRAMEBUFFER, fbo);
     nd__ctx.last_fb = fbo;
     nd__glFramebufferTexture2D(ND_GL_FRAMEBUFFER, ND_GL_COLOR_ATTACHMENT0, ND_GL_TEXTURE_2D, tex.id, 0);
 
     if (nd__glCheckFramebufferStatus(ND_GL_FRAMEBUFFER) != ND_GL_FRAMEBUFFER_COMPLETE) {
+        nd__glDeleteFramebuffers(1, &fbo);
+        nd__ctx.last_fb = temp;
         return false;
     }
 
